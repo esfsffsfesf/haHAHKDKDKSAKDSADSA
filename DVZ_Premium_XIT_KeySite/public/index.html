@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DVZ PREMIUM XIT — Painel de Keys</title>
+<style>
+  :root{
+    --bg:#0a0f0a; --panel:#101810; --panel2:#0d140d; --border:#1e3a1e;
+    --lime:#aaff00; --lime-dark:#7fbf00; --text:#e6ffe6; --muted:#8fae8f;
+    --red:#ff5a5a; --yellow:#ffd24a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Segoe UI,Arial,sans-serif}
+  header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{font-weight:800;letter-spacing:2px;font-size:20px;color:var(--lime);text-shadow:0 0 18px rgba(170,255,0,.35)}
+  .brand small{color:var(--muted);font-weight:400;letter-spacing:0;display:block;font-size:12px;margin-top:2px}
+  main{padding:20px 24px;max-width:1200px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:var(--lime)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+  input,select{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:6px;font-size:14px;outline:none}
+  input:focus,select:focus{border-color:var(--lime)}
+  button{background:var(--lime);color:#0a0a0a;border:none;border-radius:6px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px}
+  button:hover{background:#95e600}
+  button.ghost{background:transparent;color:var(--lime);border:1px solid var(--border)}
+  button.ghost:hover{border-color:var(--lime)}
+  button.warn{background:var(--yellow);color:#1a1400}
+  button.danger{background:var(--red);color:#1a0000}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+  .key{font-family:Consolas,monospace;color:var(--lime);font-weight:700}
+  .tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;margin-right:4px}
+  .tag.on{background:#1d3a00;color:var(--lime);border:1px solid var(--lime-dark)}
+  .tag.pause{background:#3a3300;color:var(--yellow);border:1px solid #6b5a00}
+  .tag.block{background:#3a0000;color:var(--red);border:1px solid #6b0000}
+  .tag.exp{background:#2a2a2a;color:#aaa;border:1px solid #444}
+  .actions{display:flex;gap:5px;flex-wrap:wrap}
+  .actions button{padding:5px 8px;font-size:11px}
+  .msg{margin-top:10px;font-size:13px;color:var(--lime)}
+  .msg.err{color:var(--red)}
+  .muted{color:var(--muted);font-size:12px}
+  #loginBox{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  #app{display:none}
+  .small{width:82px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">DVZ PREMIUM XIT <small>Painel privado de keys — Netlify Blobs</small></div>
+  <button class="ghost" id="btnLogout" onclick="logout()" style="display:none">Sair</button>
+</header>
+
+<main>
+  <section class="card" id="loginCard">
+    <h2>Acesso do Dono</h2>
+    <div id="loginBox">
+      <div class="field">Token admin (variant ADIMIN_TOKEN do Netlify)
+        <input id="adminToken" type="password" placeholder="ADMIN_TOKEN" style="width:280px">
+      </div>
+      <button onclick="doLogin()">Entrar</button>
+    </div>
+    <div id="loginMsg" class="msg err"></div>
+  </section>
+
+  <section id="app">
+    <section class="card">
+      <h2>Criar Key</h2>
+      <div class="row">
+        <div class="field">Nome da key (opcional — vazio gera aleatória)
+          <input id="kKey" placeholder="DVZ-XXXX-XXXX-XXXX" style="width:230px">
+        </div>
+        <div class="field">Tempo
+          <input id="kAmount" type="number" min="0" step="any" value="1" class="small">
+        </div>
+        <div class="field">Unidade
+          <select id="kUnit">
+            <option value="seconds">Segundos</option>
+            <option value="minutes">Minutos</option>
+            <option value="hours" selected>Horas</option>
+            <option value="days">Dias</option>
+            <option value="years">Anos</option>
+          </select>
+        </div>
+        <div class="field">Infinito
+          <label style="display:flex;gap:6px;align-items:center;padding:8px 0">
+            <input id="kInfinite" type="checkbox" style="width:auto"> nunca expira
+          </label>
+        </div>
+        <div class="field">Limite de HWID / usuários (0 = ilimitado)
+          <input id="kHwidLimit" type="number" min="0" value="1" class="small">
+        </div>
+        <div class="field">Nota
+          <input id="kNote" placeholder="ex: vendido pro fulano" style="width:200px">
+        </div>
+        <button onclick="createKey()">Criar Key</button>
+      </div>
+      <div id="createMsg" class="msg"></div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Keys cadastradas</h2>
+        <button class="ghost" onclick="loadKeys()">Atualizar</button>
+      </div>
+      <div style="overflow-x:auto;margin-top:12px">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th><th>Status</th><th>Expira em</th><th>HWIDs</th><th>Nota</th><th>Acões</th>
+            </tr>
+          </thead>
+          <tbody id="keysBody"></tbody>
+        </table>
+      </div>
+      <div id="listMsg" class="msg"></div>
+    </section>
+  </section>
+</main>
+
+<script>
+const API = "/api/";
+let token = localStorage.getItem("dvz_admin_token") || "";
+
+const $ = id => document.getElementById(id);
+let keysCache = [];
+
+function setMsg(id, text, err){
+  const el = $(id);
+  el.textContent = text || "";
+  el.className = "msg" + (err ? " err" : "");
+}
+
+async function api(action, body){
+  const res = await fetch(API + action, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-admin-token": token
+    },
+    body: JSON.stringify(body || {})
+  });
+  const data = await res.json().catch(() => ({ ok:false, message:"Resposta invalida" }));
+  if (res.status === 401) throw new Error("Token invalido");
+  return data;
+}
+
+function doLogin(){
+  token = $("adminToken").value.trim();
+  if(!token){ setMsg("loginMsg","Digite o token", true); return; }
+  api("list", {}).then(d => {
+    if(!d.ok) { setMsg("loginMsg", d.message || "Token invalido", true); return; }
+    localStorage.setItem("dvz_admin_token", token);
+    $("loginCard").style.display = "none";
+    $("app").style.display = "block";
+    $("btnLogout").style.display = "inline-block";
+    keysCache = d.keys || [];
+    renderKeys();
+  }).catch(e => setMsg("loginMsg", e.message, true));
+}
+
+function logout(){
+  localStorage.removeItem("dvz_admin_token");
+  token = "";
+  $("loginCard").style.display = "block";
+  $("app").style.display = "none";
+  $("btnLogout").style.display = "none";
+}
+
+function fmtDate(ts){
+  if(ts === 0 || !ts) return "∞ (infinito)";
+  return new Date(ts).toLocaleString("pt-BR");
+}
+
+function remaining(ts){
+  if(ts === 0) return "∞";
+  const ms = ts - Date.now();
+  if(ms <= 0) return "Expirada";
+  const d = Math.floor(ms/86400000), h = Math.floor(ms%86400000/3600000), m = Math.floor(ms%3600000/60000);
+  let s = "";
+  if(d) s += d + "d ";
+  if(h) s += h + "h ";
+  s += m + "m";
+  return s;
+}
+
+function renderKeys(){
+  const tb = $("keysBody");
+  tb.innerHTML = "";
+  if(!keysCache.length){ tb.innerHTML = `<tr><td colspan="6" class="muted">Nenhuma key criada.</td></tr>`; return; }
+
+  for(const k of keysCache){
+    const tr = document.createElement("tr");
+
+    let statusHtml = "";
+    if(k.blocked) statusHtml += `<span class="tag block">BLOQUEADA</span>`;
+    if(k.paused) statusHtml += `<span class="tag pause">PAUSADA</span>`;
+    if(k.expired) statusHtml += `<span class="tag exp">EXPIRADA</span>`;
+    if(k.active) statusHtml += `<span class="tag on">ATIVA</span>`;
+
+    const hwidText = (k.hwids || []).length
+      ? `${k.hwidCount}/${k.hwidLimit === 0 ? "∞" : k.hwidLimit}<br><span class="muted" style="font-size:10px">${(k.hwids||[]).map(h=>h.slice(0,10)+"…").join(", ")}</span>`
+      : `0/${k.hwidLimit === 0 ? "∞" : k.hwidLimit}`;
+
+    tr.innerHTML = `
+      <td><span class="key">${k.key}</span></td>
+      <td>${statusHtml}</td>
+      <td>${fmtDate(k.expiresAt)}<br><span class="muted">${remaining(k.expiresAt)}</span></td>
+      <td>${hwidText}</td>
+      <td class="muted">${k.note || ""}</td>
+      <td><div class="actions"></div></td>
+    `;
+    const acts = tr.querySelector(".actions");
+
+    const mk = (label, cls, fn) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.className = cls || "";
+      b.onclick = fn;
+      acts.appendChild(b);
+    };
+
+    if(k.paused) mk("Despausar", "ghost", () => keyAction("unpause", k.key));
+    else         mk("Pausar", "ghost", () => keyAction("pause", k.key));
+
+    if(k.blocked) mk("Desbloquear", "warn", () => keyAction("unblock", k.key));
+    else          mk("Bloquear", "danger", () => keyAction("block", k.key));
+
+    mk("+Tempo", "ghost", () => changeTime("addtime", k.key));
+    mk("-Tempo", "ghost", () => changeTime("removetime", k.key));
+    mk("HWID lim.", "ghost", () => setHwidLimit(k.key));
+    mk("Reset HWIDs", "ghost", () => { if(confirm("Apagar todos os HWIDs de "+k.key+"?")) keyAction("reset_hwids", k.key); });
+    mk("Apagar", "danger", () => { if(confirm("Apagar a key "+k.key+" para sempre?")) keyAction("delete", k.key); });
+
+    tb.appendChild(tr);
+  }
+}
+
+async function createKey(){
+  const body = {
+    key: $("kKey").value.trim(),
+    amount: Number($("kAmount").value),
+    unit: $("kUnit").value,
+    infinite: $("kInfinite").checked,
+    hwidLimit: Number($("kHwidLimit").value),
+    note: $("kNote").value.trim()
+  };
+  const d = await api("create", body);
+  if(d.ok){
+    setMsg("createMsg", "Key criada: " + d.key);
+    $("kKey").value = "";
+    await loadKeys();
+  } else {
+    setMsg("createMsg", d.message || "Erro ao criar", true);
+  }
+}
+
+async function keyAction(action, key){
+  const d = await api(action, { key });
+  setMsg("listMsg", d.message || "", !d.ok);
+  await loadKeys();
+}
+
+async function changeTime(action, key){
+  const amount = prompt(action === "addtime" ? "Adicionar quanto tempo?" : "Remover quanto tempo?", "1");
+  if(amount === null || amount === "" ) return;
+  const unit = prompt("Unidade: seconds / minutes / hours / days / years", "hours");
+  if(!unit) return;
+  const d = await api(action, { key, amount: Number(amount), unit: unit.trim() });
+  setMsg("listMsg", d.message || "", !d.ok);
+  await loadKeys();
+}
+
+async function setHwidLimit(key){
+  const v = prompt("Novo limite de HWID (0 = ilimitado):", "1");
+  if(v === null) return;
+  const d = await api("set_hwid_limit", { key, limit: Number(v) });
+  setMsg("listMsg", d.message || "", !d.ok);
+  await loadKeys();
+}
+
+async function loadKeys(){
+  try{
+    const d = await api("list", {});
+    if(d.ok){ keysCache = d.keys || []; renderKeys(); }
+    else setMsg("listMsg", d.message || "Erro", true);
+  }catch(e){
+    setMsg("listMsg", e.message, true);
+  }
+}
+
+// auto login se token salvo
+if(token){
+  api("list", {}).then(d => {
+    if(d.ok){
+      $("loginCard").style.display = "none";
+      $("app").style.display = "block";
+      $("btnLogout").style.display = "inline-block";
+      keysCache = d.keys || []; renderKeys();
+    }
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
